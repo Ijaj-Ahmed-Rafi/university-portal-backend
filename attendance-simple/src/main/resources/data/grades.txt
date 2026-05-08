@@ -1,0 +1,13 @@
+1|Arif Hossain|Software Engineering|88|A
+2|Nusrat Jahan|Database Systems|75|B+
+3|Rahim Uddin|Data Structures & Algorithms|70|B
+4|Sadia Islam|Web Technologies|55|C
+5|Tanvir Ahmed|Software Engineering|95|A+
+6|Fatema Khatun|Database Systems|78|B+
+7|Jakir Hosen|Operating Systems|62|C+
+8|Meherun Nessa|Artificial Intelligence|85|A
+9|Bashudeb Paul|Machine Learning|80|A-
+10|Md. Rashedul Islam|Computer Networks|76|B+
+11|Md. Samiul Islam Shihab|Discrete Mathematics|73|B
+12|Md. Asif Foysal|Object-Oriented Programming|83|A-
+13|Farid Ahmed|Computer Architecture|69|B-

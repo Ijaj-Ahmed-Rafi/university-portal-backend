@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Teachers - Nexus One</title>
+  <meta charset="UTF-8"/>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+        --bg: #f4f6f9;
+        --surface: #ffffff;
+        --border: #eee;
+        --text: #1e1b4b;
+        --subtext: #888;
+        --sidebar-bg: #ffffff;
+        --card-shadow: 0 1px 4px rgba(0,0,0,0.06);
+        --active-bg: #eef2ff;
+        --active-color: #4f46e5;
+        --hover-bg: #f5f5f5;
+        font-family: 'Segoe UI', sans-serif;
+        background: var(--bg);
+        display: flex;
+    }
+
+    body.dark {
+        --bg: #0f0f1a;
+        --surface: #1a1a2e;
+        --border: #2a2a3e;
+        --text: #e0e0ff;
+        --subtext: #888aaa;
+        --sidebar-bg: #13132a;
+        --card-shadow: 0 1px 4px rgba(0,0,0,0.3);
+        --active-bg: #2a2a4e;
+        --active-color: #818cf8;
+        --hover-bg: #1e1e3a;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+        width: 220px; min-height: 100vh;
+        background: var(--sidebar-bg);
+        border-right: 1px solid var(--border);
+        display: flex; flex-direction: column;
+        padding: 20px 15px; position: fixed;
+        top: 0; left: 0; bottom: 0;
+        transition: background 0.3s;
+    }
+
+    .logo-box { display: flex; align-items: center; gap: 10px; margin-bottom: 30px; }
+
+    .logo-icon {
+        width: 36px; height: 36px; background: #4f46e5;
+        border-radius: 8px; display: flex; align-items: center;
+        justify-content: center; color: white; font-weight: bold; font-size: 16px;
+    }
+
+    .logo-text { font-weight: 700; font-size: 14px; color: var(--text); line-height: 1.2; }
+    .logo-text span { color: var(--subtext); font-weight: 400; font-size: 12px; display: block; }
+
+    .menu-label {
+        font-size: 10px; color: var(--subtext);
+        text-transform: uppercase; letter-spacing: 1px; margin: 15px 0 6px 10px;
+    }
+
+    .menu a {
+        display: flex; align-items: center; gap: 10px;
+        padding: 10px 12px; border-radius: 8px;
+        text-decoration: none; color: var(--subtext);
+        font-size: 14px; margin-bottom: 3px;
+    }
+
+    .menu a.active { background: var(--active-bg); color: var(--active-color); font-weight: 600; }
+    .menu a:hover  { background: var(--hover-bg); }
+
+    .badge {
+        background: #ef4444; color: white; border-radius: 10px;
+        font-size: 10px; padding: 1px 6px; margin-left: auto;
+    }
+
+    .sidebar-bottom {
+        margin-top: auto; display: flex; align-items: center;
+        gap: 10px; padding: 10px; border-top: 1px solid var(--border);
+    }
+
+    .avatar {
+        width: 34px; height: 34px; border-radius: 50%;
+        background: #4f46e5; color: white;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 12px; font-weight: 700;
+    }
+
+    .user-info { font-size: 13px; font-weight: 600; color: var(--text); }
+    .user-info span { color: var(--subtext); font-weight: 400; font-size: 11px; display: block; }
+
+    /* MAIN */
+    .main { margin-left: 220px; flex: 1; padding: 25px; }
+
+    .topbar {
+        display: flex; align-items: center;
+        justify-content: space-between; margin-bottom: 20px;
+    }
+
+    .topbar h1 { font-size: 22px; font-weight: 700; color: var(--text); }
+
+    .theme-btn {
+        display: flex; align-items: center; gap: 8px;
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: 50px; padding: 7px 16px; cursor: pointer;
+        font-size: 13px; font-weight: 600; color: var(--text);
+        box-shadow: var(--card-shadow); transition: all 0.3s;
+    }
+
+    .toggle-track {
+        width: 34px; height: 18px; background: #ccc;
+        border-radius: 20px; position: relative; transition: background 0.3s;
+    }
+
+    body.dark .toggle-track { background: #4f46e5; }
+
+    .toggle-thumb {
+        width: 14px; height: 14px; background: white; border-radius: 50%;
+        position: absolute; top: 2px; left: 2px; transition: left 0.3s;
+    }
+
+    body.dark .toggle-thumb { left: 18px; }
+
+    /* Header */
+    .header-row {
+        display: flex; align-items: center;
+        justify-content: space-between; margin-bottom: 24px;
+    }
+
+    .header-row h2 { font-size: 16px; font-weight: 700; color: var(--text); }
+    .header-row p  { font-size: 13px; color: var(--subtext); }
+
+    .btn-add {
+        background: #4f46e5; color: white; border: none;
+        border-radius: 8px; padding: 10px 18px;
+        font-size: 13px; font-weight: 600; cursor: pointer;
+        text-decoration: none; display: inline-block;
+    }
+
+    .btn-add:hover { background: #4338ca; }
+
+    /* Teacher Grid */
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+    }
+
+    .teacher-card {
+        background: var(--surface);
+        border-radius: 14px;
+        padding: 24px 20px;
+        box-shadow: var(--card-shadow);
+        text-align: center;
+        transition: background 0.3s, transform 0.2s;
+    }
+
+    .teacher-card:hover { transform: translateY(-2px); }
+
+    .t-avatar {
+        width: 64px; height: 64px; border-radius: 50%;
+        color: white; display: flex; align-items: center;
+        justify-content: center; font-size: 20px;
+        font-weight: 700; margin: 0 auto 14px;
+    }
+
+    .t-name {
+        font-size: 14px; font-weight: 700;
+        color: var(--text); margin-bottom: 4px;
+    }
+
+    .t-dept {
+        font-size: 12px; color: var(--subtext);
+        margin-bottom: 6px;
+    }
+
+    .t-subject {
+        font-size: 12px; color: var(--text);
+        margin-bottom: 4px; font-weight: 500;
+    }
+
+    .t-designation {
+        font-size: 11px; color: var(--subtext);
+        margin-bottom: 16px;
+    }
+
+    .card-actions { display: flex; gap: 8px; justify-content: center; }
+
+    .btn-edit {
+        padding: 5px 14px; border-radius: 6px;
+        border: 1px solid var(--border);
+        background: transparent; color: var(--text);
+        font-size: 12px; cursor: pointer;
+    }
+
+    .btn-edit:hover { background: var(--hover-bg); }
+
+    .btn-remove {
+        padding: 5px 14px; border-radius: 6px;
+        background: #fee2e2; color: #dc2626;
+        border: none; font-size: 12px; cursor: pointer;
+        font-weight: 600;
+    }
+
+    .btn-remove:hover { background: #fecaca; }
+
+    /* Avatar colors */
+    .c1 { background: #4f46e5; }
+    .c2 { background: #0891b2; }
+    .c3 { background: #16a34a; }
+    .c4 { background: #d97706; }
+    .c5 { background: #dc2626; }
+    .c6 { background: #9333ea; }
+    .c7 { background: #0d9488; }
+
+    /* Modal */
+    .modal-overlay {
+        display: none; position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(0,0,0,0.5);
+        z-index: 1000; align-items: center; justify-content: center;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+        background: var(--surface); border-radius: 14px;
+        padding: 28px; width: 440px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    }
+
+    .modal h3 { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 20px; }
+
+    .form-group { margin-bottom: 14px; }
+
+    .form-group label {
+        display: block; font-size: 12px;
+        font-weight: 600; color: var(--subtext); margin-bottom: 6px;
+    }
+
+    .form-group input,
+    .form-group select {
+        width: 100%; padding: 10px 12px;
+        border: 1px solid var(--border); border-radius: 8px;
+        font-size: 13px; background: var(--surface);
+        color: var(--text); outline: none;
+    }
+
+    .modal-btns {
+        display: flex; gap: 10px;
+        justify-content: flex-end; margin-top: 20px;
+    }
+
+    .btn-cancel {
+        padding: 9px 18px; border-radius: 8px;
+        border: 1px solid var(--border);
+        background: transparent; color: var(--text);
+        font-size: 13px; cursor: pointer;
+    }
+
+    .btn-save {
+        padding: 9px 18px; border-radius: 8px;
+        background: #4f46e5; color: white;
+        border: none; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="logo-box">
+    <div class="logo-icon">N</div>
+    <div class="logo-text">Nexus One <span>RNA University</span></div>
+  </div>
+
+  <div class="menu-label">Overview</div>
+  <div class="menu">
+    <a href="/">🗂 Dashboard</a>
+    <a href="/reports">📈 Reports</a>
+  </div>
+
+  <div class="menu-label">Manage</div>
+  <div class="menu">
+    <a href="/students">👤 Students</a>
+    <a href="/teachers" class="active">🏫 Teachers</a>
+  </div>
+
+  <div class="menu-label">Operations</div>
+  <div class="menu">
+    <a href="/attendance">✅ Mark Attendance</a>
+    <a href="/leave">
+      📅 Leave Requests
+      <span class="badge" th:text="${pendingLeaveCount}"
+            th:if="${pendingLeaveCount > 0}"></span>
+    </a>
+    <a href="/grades">📝 Results &amp; Grades</a>
+  </div>
+
+  <div class="sidebar-bottom">
+    <div class="avatar">AD</div>
+    <div class="user-info">Admin User <span>Administrator</span></div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <h1>Teachers</h1>
+    <button class="theme-btn" onclick="toggleTheme()">
+      <span id="themeIcon">🌙</span>
+      <span id="themeLabel">Dark Mode</span>
+      <div class="toggle-track">
+        <div class="toggle-thumb"></div>
+      </div>
+    </button>
+  </div>
+
+  <!-- Header -->
+  <div class="header-row">
+    <div>
+      <h2>Teaching Staff</h2>
+      <p th:text="${totalTeachers} + ' teachers registered'"></p>
+    </div>
+    <a href="#" class="btn-add" onclick="openAddModal()">+ Add Teacher</a>
+  </div>
+
+  <!-- Teacher Grid -->
+  <div class="grid">
+    <div class="teacher-card" th:each="t, stat : ${teachers}">
+      <div class="t-avatar"
+           th:attr="data-idx=${stat.index}"
+           th:text="${#strings.substring(t.name,0,2).toUpperCase()}">
+      </div>
+      <div class="t-name"        th:text="${t.name}"></div>
+      <div class="t-dept"        th:text="${t.department}"></div>
+      <div class="t-subject"     th:text="${t.subject}"></div>
+      <div class="t-designation" th:text="${t.designation}"></div>
+      <div class="card-actions">
+        <button class="btn-edit"
+                th:attr="onclick='openEditModal(' + ${t.teacherId} + ',\'' +
+                             ${t.name} + '\',\'' + ${t.department} + '\',\'' +
+                             ${t.subject} + '\',\'' + ${t.designation} + '\')'">
+          Edit
+        </button>
+        <form th:action="'/teachers/remove/' + ${t.teacherId}"
+              method="post"
+              onsubmit="return confirm('Remove this teacher?')">
+          <button type="submit" class="btn-remove">Remove</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD MODAL -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <h3>➕ Add New Teacher</h3>
+    <form method="post" action="/teachers/add">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" name="name" placeholder="e.g. Dr. John Smith" required/>
+      </div>
+      <div class="form-group">
+        <label>Department</label>
+        <select name="department">
+          <option value="CSE">CSE</option>
+          <option value="BBA">BBA</option>
+          <option value="EEE">EEE</option>
+          <option value="ME">ME</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Subject</label>
+        <input type="text" name="subject" placeholder="e.g. Data Structures" required/>
+      </div>
+      <div class="form-group">
+        <label>Designation</label>
+        <select name="designation">
+          <option value="Professor">Professor</option>
+          <option value="Associate Professor">Associate Professor</option>
+          <option value="Assistant Professor & Head">Assistant Professor & Head</option>
+          <option value="Lecturer">Lecturer</option>
+          <option value="Lecturer & Program Coordinator">Lecturer & Program Coordinator</option>
+          <option value="Lecturer on Probation">Lecturer on Probation</option>
+        </select>
+      </div>
+      <div class="modal-btns">
+        <button type="button" class="btn-cancel" onclick="closeAddModal()">Cancel</button>
+        <button type="submit" class="btn-save">Add Teacher</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <h3>✏️ Edit Teacher</h3>
+    <form method="post" action="/teachers/edit">
+      <input type="hidden" name="teacherId" id="editId"/>
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" name="name" id="editName" required/>
+      </div>
+      <div class="form-group">
+        <label>Department</label>
+        <select name="department" id="editDept">
+          <option value="CSE">CSE</option>
+          <option value="BBA">BBA</option>
+          <option value="EEE">EEE</option>
+          <option value="ME">ME</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Subject</label>
+        <input type="text" name="subject" id="editSubject" required/>
+      </div>
+      <div class="form-group">
+        <label>Designation</label>
+        <select name="designation" id="editDesignation">
+          <option value="Professor">Professor</option>
+          <option value="Associate Professor">Associate Professor</option>
+          <option value="Assistant Professor & Head">Assistant Professor & Head</option>
+          <option value="Lecturer">Lecturer</option>
+          <option value="Lecturer & Program Coordinator">Lecturer & Program Coordinator</option>
+          <option value="Lecturer on Probation">Lecturer on Probation</option>
+        </select>
+      </div>
+      <div class="modal-btns">
+        <button type="button" class="btn-cancel" onclick="closeEditModal()">Cancel</button>
+        <button type="submit" class="btn-save">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  function toggleTheme() {
+      document.body.classList.toggle('dark');
+      const isDark = document.body.classList.contains('dark');
+      document.getElementById('themeIcon').textContent  = isDark ? '☀️' : '🌙';
+      document.getElementById('themeLabel').textContent = isDark ? 'Light Mode' : 'Dark Mode';
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+      if (localStorage.getItem('theme') === 'dark') {
+          document.body.classList.add('dark');
+          document.getElementById('themeIcon').textContent  = '☀️';
+          document.getElementById('themeLabel').textContent = 'Light Mode';
+      }
+
+      // Avatar colors
+      const colors = ['#4f46e5','#0891b2','#16a34a','#d97706','#dc2626','#9333ea','#0d9488'];
+      document.querySelectorAll('.t-avatar').forEach(el => {
+          const idx = parseInt(el.getAttribute('data-idx'));
+          el.style.background = colors[idx % 7];
+      });
+  });
+
+  function openAddModal()  { document.getElementById('addModal').classList.add('open'); }
+  function closeAddModal() { document.getElementById('addModal').classList.remove('open'); }
+
+  function openEditModal(id, name, dept, subject, designation) {
+      document.getElementById('editId').value          = id;
+      document.getElementById('editName').value        = name;
+      document.getElementById('editDept').value        = dept;
+      document.getElementById('editSubject').value     = subject;
+      document.getElementById('editDesignation').value = designation;
+      document.getElementById('editModal').classList.add('open');
+  }
+
+  function closeEditModal() { document.getElementById('editModal').classList.remove('open'); }
+
+  document.getElementById('addModal').addEventListener('click', function(e) {
+      if (e.target === this) closeAddModal();
+  });
+
+  document.getElementById('editModal').addEventListener('click', function(e) {
+      if (e.target === this) closeEditModal();
+  });
+</script>
+
+</body>
+</html>

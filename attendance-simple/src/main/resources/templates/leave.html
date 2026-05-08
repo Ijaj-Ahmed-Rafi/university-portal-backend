@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Leave Requests - Nexus One</title>
+    <meta charset="UTF-8"/>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            --bg: #f4f6f9; --surface: #ffffff; --border: #eee;
+            --text: #1e1b4b; --subtext: #888; --sidebar-bg: #ffffff;
+            --card-shadow: 0 1px 4px rgba(0,0,0,0.06);
+            --active-bg: #eef2ff; --active-color: #4f46e5;
+            --hover-bg: #f5f5f5;
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--bg); display: flex;
+        }
+
+        body.dark {
+            --bg: #0f0f1a; --surface: #1a1a2e; --border: #2a2a3e;
+            --text: #e0e0ff; --subtext: #888aaa; --sidebar-bg: #13132a;
+            --card-shadow: 0 1px 4px rgba(0,0,0,0.3);
+            --active-bg: #2a2a4e; --active-color: #818cf8;
+            --hover-bg: #1e1e3a;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 220px; min-height: 100vh; background: var(--sidebar-bg);
+            border-right: 1px solid var(--border); display: flex;
+            flex-direction: column; padding: 20px 15px;
+            position: fixed; top: 0; left: 0; bottom: 0;
+        }
+
+        .logo-box { display: flex; align-items: center; gap: 10px; margin-bottom: 30px; }
+
+        .logo-icon {
+            width: 36px; height: 36px; background: #4f46e5; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-weight: bold; font-size: 16px;
+        }
+
+        .logo-text { font-weight: 700; font-size: 14px; color: var(--text); line-height: 1.2; }
+        .logo-text span { color: var(--subtext); font-weight: 400; font-size: 12px; display: block; }
+
+        .menu-label {
+            font-size: 10px; color: var(--subtext); text-transform: uppercase;
+            letter-spacing: 1px; margin: 15px 0 6px 10px;
+        }
+
+        .menu a {
+            display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+            border-radius: 8px; text-decoration: none; color: var(--subtext);
+            font-size: 14px; margin-bottom: 3px;
+        }
+
+        .menu a.active { background: var(--active-bg); color: var(--active-color); font-weight: 600; }
+        .menu a:hover  { background: var(--hover-bg); }
+
+        .badge {
+            background: #ef4444; color: white; border-radius: 10px;
+            font-size: 10px; padding: 1px 6px; margin-left: auto;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto; display: flex; align-items: center;
+            gap: 10px; padding: 10px; border-top: 1px solid var(--border);
+        }
+
+        .avatar {
+            width: 34px; height: 34px; border-radius: 50%; background: #4f46e5;
+            color: white; display: flex; align-items: center;
+            justify-content: center; font-size: 12px; font-weight: 700;
+        }
+
+        .user-info { font-size: 13px; font-weight: 600; color: var(--text); }
+        .user-info span { color: var(--subtext); font-weight: 400; font-size: 11px; display: block; }
+
+        /* MAIN */
+        .main { margin-left: 220px; flex: 1; padding: 25px; }
+
+        .topbar {
+            display: flex; align-items: center;
+            justify-content: space-between; margin-bottom: 24px;
+        }
+
+        .topbar h1 { font-size: 22px; font-weight: 700; color: var(--text); }
+
+        .theme-btn {
+            display: flex; align-items: center; gap: 8px;
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 50px; padding: 7px 16px; cursor: pointer;
+            font-size: 13px; font-weight: 600; color: var(--text);
+            box-shadow: var(--card-shadow);
+        }
+
+        .toggle-track {
+            width: 34px; height: 18px; background: #ccc;
+            border-radius: 20px; position: relative; transition: background 0.3s;
+        }
+
+        body.dark .toggle-track { background: #4f46e5; }
+
+        .toggle-thumb {
+            width: 14px; height: 14px; background: white; border-radius: 50%;
+            position: absolute; top: 2px; left: 2px; transition: left 0.3s;
+        }
+
+        body.dark .toggle-thumb { left: 18px; }
+
+        /* Tabs */
+        .tabs {
+            display: flex; gap: 6px; margin-bottom: 24px;
+        }
+
+        .tab-btn {
+            padding: 8px 20px; border-radius: 8px; border: none;
+            font-size: 13px; font-weight: 600; cursor: pointer;
+            background: var(--surface); color: var(--subtext);
+            box-shadow: var(--card-shadow);
+        }
+
+        .tab-btn.active {
+            background: #4f46e5; color: white;
+        }
+
+        .tab-count {
+            background: #ef4444; color: white; border-radius: 10px;
+            font-size: 10px; padding: 1px 6px; margin-left: 6px;
+        }
+
+        /* Leave cards */
+        .leave-list { display: flex; flex-direction: column; gap: 14px; }
+
+        .leave-card {
+            background: var(--surface); border-radius: 12px;
+            padding: 18px 20px; box-shadow: var(--card-shadow);
+            display: flex; align-items: center; gap: 16px;
+        }
+
+        .leave-avatar {
+            width: 44px; height: 44px; border-radius: 50%;
+            color: white; display: flex; align-items: center;
+            justify-content: center; font-size: 14px; font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .leave-info { flex: 1; }
+
+        .leave-name {
+            font-size: 14px; font-weight: 700; color: var(--text);
+            display: flex; align-items: center; gap: 8px;
+        }
+
+        .dept-tag {
+            background: var(--active-bg); color: var(--active-color);
+            border-radius: 6px; font-size: 11px; padding: 2px 8px; font-weight: 600;
+        }
+
+        .leave-dates { font-size: 12px; color: var(--subtext); margin: 4px 0; }
+
+        .leave-reason {
+            font-size: 12px; color: var(--text);
+            font-style: italic;
+        }
+
+        /* Status badge */
+        .status-badge {
+            padding: 4px 12px; border-radius: 20px;
+            font-size: 11px; font-weight: 700;
+        }
+
+        .badge-pending  { background: #fef3c7; color: #d97706; }
+        .badge-approved { background: #dcfce7; color: #16a34a; }
+        .badge-rejected { background: #fee2e2; color: #dc2626; }
+
+        /* Action buttons */
+        .leave-actions { display: flex; gap: 8px; align-items: center; }
+
+        .btn-approve {
+            padding: 7px 16px; border-radius: 8px; border: none;
+            background: #dcfce7; color: #16a34a;
+            font-size: 12px; font-weight: 700; cursor: pointer;
+        }
+
+        .btn-approve:hover { background: #bbf7d0; }
+
+        .btn-reject {
+            padding: 7px 16px; border-radius: 8px; border: none;
+            background: #fee2e2; color: #dc2626;
+            font-size: 12px; font-weight: 700; cursor: pointer;
+        }
+
+        .btn-reject:hover { background: #fecaca; }
+
+        .empty-state {
+            text-align: center; padding: 60px 20px;
+            color: var(--subtext); font-size: 14px;
+        }
+
+        .empty-state div { font-size: 40px; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <div class="logo-box">
+        <div class="logo-icon">N</div>
+        <div class="logo-text">Nexus One <span>RNA University</span></div>
+    </div>
+
+    <div class="menu-label">Overview</div>
+    <div class="menu">
+        <a href="/">🗂 Dashboard</a>
+        <a href="/reports">📈 Reports</a>
+    </div>
+
+    <div class="menu-label">Manage</div>
+    <div class="menu">
+        <a href="/students">👤 Students</a>
+        <a href="/teachers">🏫 Teachers</a>
+    </div>
+
+    <div class="menu-label">Operations</div>
+    <div class="menu">
+        <a href="/attendance">✅ Mark Attendance</a>
+        <a href="/leave" class="active">
+            📅 Leave Requests
+            <span class="badge" th:text="${pendingLeaveCount}"
+                  th:if="${pendingLeaveCount > 0}"></span>
+        </a>
+        <a href="/grades">📝 Results &amp; Grades</a>
+    </div>
+
+    <div class="sidebar-bottom">
+        <div class="avatar">AD</div>
+        <div class="user-info">Admin User <span>Administrator</span></div>
+    </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+    <div class="topbar">
+        <h1>Leave Requests</h1>
+        <button class="theme-btn" onclick="toggleTheme()">
+            <span id="themeIcon">🌙</span>
+            <span id="themeLabel">Dark Mode</span>
+            <div class="toggle-track"><div class="toggle-thumb"></div></div>
+        </button>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+        <button class="tab-btn"
+                th:classappend="${tab == 'pending'} ? ' active'"
+                onclick="showTab('pending')">
+            Pending
+            <span class="tab-count"
+                  th:text="${pendingLeaveCount}"
+                  th:if="${pendingLeaveCount > 0}">
+            </span>
+        </button>
+        <button class="tab-btn"
+                th:classappend="${tab == 'all'} ? ' active'"
+                onclick="showTab('all')">
+            All Requests
+        </button>
+    </div>
+
+    <!-- Pending Tab -->
+    <div id="tab-pending"
+         th:style="${tab == 'pending'} ? 'display:block' : 'display:none'">
+        <div class="leave-list">
+
+            <div th:if="${#lists.isEmpty(pendingRequests)}" class="empty-state">
+                <div>🎉</div>
+                No pending leave requests!
+            </div>
+
+            <div class="leave-card" th:each="req, stat : ${pendingRequests}">
+                <div class="leave-avatar"
+                     th:attr="data-idx=${stat.index}"
+                     th:text="${#strings.substring(req.studentName,0,2).toUpperCase()}">
+                </div>
+                <div class="leave-info">
+                    <div class="leave-name">
+                        <span th:text="${req.studentName}"></span>
+                        <span class="dept-tag" th:text="${req.department}"></span>
+                    </div>
+                    <div class="leave-dates"
+                         th:text="${req.fromDate} + ' → ' + ${req.toDate}">
+                    </div>
+                    <div class="leave-reason"
+                         th:text="'&quot;' + ${req.reason} + '&quot;'">
+                    </div>
+                </div>
+                <div class="leave-actions">
+                    <form th:action="'/leave/approve/' + ${req.leaveId}" method="post">
+                        <button type="submit" class="btn-approve">Approve</button>
+                    </form>
+                    <form th:action="'/leave/reject/' + ${req.leaveId}" method="post">
+                        <button type="submit" class="btn-reject">Reject</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- All Requests Tab -->
+    <div id="tab-all"
+         th:style="${tab == 'all'} ? 'display:block' : 'display:none'">
+        <div class="leave-list">
+
+            <div th:if="${#lists.isEmpty(allRequests)}" class="empty-state">
+                <div>📋</div>
+                No leave requests found.
+            </div>
+
+            <div class="leave-card" th:each="req, stat : ${allRequests}">
+                <div class="leave-avatar"
+                     th:attr="data-idx=${stat.index}"
+                     th:text="${#strings.substring(req.studentName,0,2).toUpperCase()}">
+                </div>
+                <div class="leave-info">
+                    <div class="leave-name">
+                        <span th:text="${req.studentName}"></span>
+                        <span class="dept-tag" th:text="${req.department}"></span>
+                    </div>
+                    <div class="leave-dates"
+                         th:text="${req.fromDate} + ' → ' + ${req.toDate}">
+                    </div>
+                    <div class="leave-reason"
+                         th:text="'&quot;' + ${req.reason} + '&quot;'">
+                    </div>
+                </div>
+                <div class="leave-actions">
+                    <span class="status-badge"
+                          th:attr="data-status=${req.status}"
+                          th:text="${req.status}">
+                    </span>
+                    <th:block th:if="${req.status == 'PENDING'}">
+                        <form th:action="'/leave/approve/' + ${req.leaveId}" method="post">
+                            <button type="submit" class="btn-approve">Approve</button>
+                        </form>
+                        <form th:action="'/leave/reject/' + ${req.leaveId}" method="post">
+                            <button type="submit" class="btn-reject">Reject</button>
+                        </form>
+                    </th:block>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleTheme() {
+        document.body.classList.toggle('dark');
+        const isDark = document.body.classList.contains('dark');
+        document.getElementById('themeIcon').textContent  = isDark ? '☀️' : '🌙';
+        document.getElementById('themeLabel').textContent = isDark ? 'Light Mode' : 'Dark Mode';
+        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        if (localStorage.getItem('theme') === 'dark') {
+            document.body.classList.add('dark');
+            document.getElementById('themeIcon').textContent  = '☀️';
+            document.getElementById('themeLabel').textContent = 'Light Mode';
+        }
+
+        // Avatar colors
+        const colors = ['#4f46e5','#0891b2','#16a34a','#d97706','#dc2626','#9333ea','#0d9488'];
+        document.querySelectorAll('.leave-avatar').forEach(el => {
+            const idx = parseInt(el.getAttribute('data-idx'));
+            el.style.background = colors[idx % 7];
+        });
+
+        // Status badge colors
+        document.querySelectorAll('.status-badge').forEach(el => {
+            const s = el.getAttribute('data-status');
+            if (s === 'APPROVED') el.classList.add('badge-approved');
+            else if (s === 'REJECTED') el.classList.add('badge-rejected');
+            else el.classList.add('badge-pending');
+        });
+    });
+
+    function showTab(tab) {
+        document.getElementById('tab-pending').style.display = tab === 'pending' ? 'block' : 'none';
+        document.getElementById('tab-all').style.display     = tab === 'all'     ? 'block' : 'none';
+        document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+            btn.classList.toggle('active', (i === 0 && tab === 'pending') || (i === 1 && tab === 'all'));
+        });
+    }
+</script>
+
+</body>
+</html>

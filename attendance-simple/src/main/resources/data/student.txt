@@ -1,0 +1,13 @@
+1|Arif Hossain|arif@ma.edu|CSE|6th
+2|Nusrat Jahan|nusrat@ma.edu|BBA|4th
+3|Rahim Uddin|rahim@ma.edu|EEE|5th
+4|Sadia Islam|sadia@ma.edu|CSE|3rd
+5|Tanvir Ahmed|tanvir@ma.edu|ME|7th
+6|Fatema Khatun|fatema@ma.edu|BBA|2nd
+7|Jakir Hosen|jakir@ma.edu|CSE|4th
+8|Meherun Nessa|meherun@ma.edu|EEE|6th
+9|Bashudeb Paul|bashudeb@ma.edu|CSE|5th
+10|Md. Rashedul Islam|rashedul@ma.edu|CSE|4th
+11|Md. Samiul Islam Shihab|samiul@ma.edu|CSE|3rd
+12|Md. Asif Foysal|asif@ma.edu|CSE|6th
+13|Farid Ahmed|farid@ma.edu|ME|2nd

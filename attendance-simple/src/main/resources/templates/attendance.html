@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Mark Attendance - Nexus One</title>
+    <meta charset="UTF-8"/>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            --bg: #f4f6f9; --surface: #ffffff; --border: #eee;
+            --text: #1e1b4b; --subtext: #888; --sidebar-bg: #ffffff;
+            --card-shadow: 0 1px 4px rgba(0,0,0,0.06);
+            --active-bg: #eef2ff; --active-color: #4f46e5;
+            --hover-bg: #f5f5f5;
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--bg); display: flex;
+        }
+
+        body.dark {
+            --bg: #0f0f1a; --surface: #1a1a2e; --border: #2a2a3e;
+            --text: #e0e0ff; --subtext: #888aaa; --sidebar-bg: #13132a;
+            --card-shadow: 0 1px 4px rgba(0,0,0,0.3);
+            --active-bg: #2a2a4e; --active-color: #818cf8;
+            --hover-bg: #1e1e3a;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 220px; min-height: 100vh; background: var(--sidebar-bg);
+            border-right: 1px solid var(--border); display: flex;
+            flex-direction: column; padding: 20px 15px;
+            position: fixed; top: 0; left: 0; bottom: 0; transition: background 0.3s;
+        }
+
+        .logo-box { display: flex; align-items: center; gap: 10px; margin-bottom: 30px; }
+
+        .logo-icon {
+            width: 36px; height: 36px; background: #4f46e5; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-weight: bold; font-size: 16px;
+        }
+
+        .logo-text { font-weight: 700; font-size: 14px; color: var(--text); line-height: 1.2; }
+        .logo-text span { color: var(--subtext); font-weight: 400; font-size: 12px; display: block; }
+
+        .menu-label {
+            font-size: 10px; color: var(--subtext); text-transform: uppercase;
+            letter-spacing: 1px; margin: 15px 0 6px 10px;
+        }
+
+        .menu a {
+            display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+            border-radius: 8px; text-decoration: none; color: var(--subtext);
+            font-size: 14px; margin-bottom: 3px;
+        }
+
+        .menu a.active { background: var(--active-bg); color: var(--active-color); font-weight: 600; }
+        .menu a:hover  { background: var(--hover-bg); }
+
+        .badge {
+            background: #ef4444; color: white; border-radius: 10px;
+            font-size: 10px; padding: 1px 6px; margin-left: auto;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto; display: flex; align-items: center;
+            gap: 10px; padding: 10px; border-top: 1px solid var(--border);
+        }
+
+        .avatar {
+            width: 34px; height: 34px; border-radius: 50%; background: #4f46e5;
+            color: white; display: flex; align-items: center;
+            justify-content: center; font-size: 12px; font-weight: 700;
+        }
+
+        .user-info { font-size: 13px; font-weight: 600; color: var(--text); }
+        .user-info span { color: var(--subtext); font-weight: 400; font-size: 11px; display: block; }
+
+        /* MAIN */
+        .main { margin-left: 220px; flex: 1; padding: 25px; }
+
+        .topbar {
+            display: flex; align-items: center;
+            justify-content: space-between; margin-bottom: 20px;
+        }
+
+        .topbar h1 { font-size: 22px; font-weight: 700; color: var(--text); }
+
+        .theme-btn {
+            display: flex; align-items: center; gap: 8px;
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 50px; padding: 7px 16px; cursor: pointer;
+            font-size: 13px; font-weight: 600; color: var(--text);
+            box-shadow: var(--card-shadow); transition: all 0.3s;
+        }
+
+        .toggle-track {
+            width: 34px; height: 18px; background: #ccc;
+            border-radius: 20px; position: relative; transition: background 0.3s;
+        }
+
+        body.dark .toggle-track { background: #4f46e5; }
+
+        .toggle-thumb {
+            width: 14px; height: 14px; background: white; border-radius: 50%;
+            position: absolute; top: 2px; left: 2px; transition: left 0.3s;
+        }
+
+        body.dark .toggle-thumb { left: 18px; }
+
+        /* Controls */
+        .controls {
+            background: var(--surface); border-radius: 12px;
+            padding: 16px 20px; box-shadow: var(--card-shadow);
+            display: flex; align-items: center; gap: 20px;
+            flex-wrap: wrap; margin-bottom: 20px;
+        }
+
+        .control-group { display: flex; flex-direction: column; gap: 4px; }
+
+        .control-group label {
+            font-size: 11px; font-weight: 600;
+            color: var(--subtext); text-transform: uppercase;
+        }
+
+        .control-group input,
+        .control-group select {
+            padding: 8px 12px; border: 1px solid var(--border);
+            border-radius: 8px; font-size: 13px;
+            background: var(--surface); color: var(--text); outline: none;
+        }
+
+        /* Quick set buttons */
+        .quick-set {
+            display: flex; flex-direction: column; gap: 4px; margin-left: auto;
+        }
+
+        .quick-set label {
+            font-size: 11px; font-weight: 600;
+            color: var(--subtext); text-transform: uppercase;
+        }
+
+        .quick-btns { display: flex; gap: 8px; }
+
+        .qbtn {
+            padding: 7px 14px; border-radius: 8px; border: none;
+            font-size: 12px; font-weight: 600; cursor: pointer;
+        }
+
+        .qbtn-p { background: #dcfce7; color: #16a34a; }
+        .qbtn-a { background: #fee2e2; color: #dc2626; }
+        .qbtn-l { background: #fef3c7; color: #d97706; }
+
+        /* Success banner */
+        .success-banner {
+            background: #dcfce7; color: #16a34a; border-radius: 10px;
+            padding: 12px 18px; margin-bottom: 16px;
+            font-size: 13px; font-weight: 600; display: none;
+        }
+
+        .success-banner.show { display: block; }
+
+        /* Table */
+        .table-wrap {
+            background: var(--surface); border-radius: 12px;
+            box-shadow: var(--card-shadow); overflow: hidden;
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+
+        thead th {
+            padding: 13px 16px; text-align: left;
+            font-size: 11px; text-transform: uppercase;
+            letter-spacing: 0.5px; color: var(--subtext);
+            border-bottom: 1px solid var(--border);
+        }
+
+        tbody tr { border-bottom: 1px solid var(--border); }
+        tbody tr:last-child { border-bottom: none; }
+        tbody tr:hover { background: var(--hover-bg); }
+        tbody td { padding: 12px 16px; font-size: 13px; color: var(--text); }
+
+        .student-cell { display: flex; align-items: center; gap: 10px; }
+
+        .s-avatar {
+            width: 36px; height: 36px; border-radius: 50%;
+            color: white; display: flex; align-items: center;
+            justify-content: center; font-size: 12px; font-weight: 700;
+        }
+
+        /* Status buttons P A L E */
+        .status-group { display: flex; align-items: center; gap: 6px; }
+
+        .status-btn {
+            width: 28px; height: 28px; border-radius: 50%;
+            border: 2px solid transparent; font-size: 11px;
+            font-weight: 700; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            background: var(--hover-bg); color: var(--subtext);
+            transition: all 0.15s;
+        }
+
+        .status-btn.active-P { background: #dcfce7; color: #16a34a; border-color: #16a34a; }
+        .status-btn.active-A { background: #fee2e2; color: #dc2626; border-color: #dc2626; }
+        .status-btn.active-L { background: #fef3c7; color: #d97706; border-color: #d97706; }
+        .status-btn.active-E { background: #dbeafe; color: #1d4ed8; border-color: #1d4ed8; }
+
+        .status-label {
+            font-size: 12px; font-weight: 600; min-width: 50px;
+            color: var(--subtext);
+        }
+
+        .status-label.lbl-P { color: #16a34a; }
+        .status-label.lbl-A { color: #dc2626; }
+        .status-label.lbl-L { color: #d97706; }
+        .status-label.lbl-E { color: #1d4ed8; }
+
+        /* Remark input */
+        .remark-input {
+            background: transparent; border: none;
+            border-bottom: 1px dashed var(--border);
+            color: var(--subtext); font-size: 12px;
+            outline: none; width: 160px; padding: 4px;
+        }
+
+        .remark-input:focus { border-bottom-color: #4f46e5; }
+
+        /* Save button */
+        .save-row {
+            display: flex; justify-content: flex-end;
+            padding: 16px 20px; background: var(--surface);
+            border-top: 1px solid var(--border);
+        }
+
+        .btn-save {
+            background: #4f46e5; color: white; border: none;
+            border-radius: 10px; padding: 12px 28px;
+            font-size: 14px; font-weight: 700; cursor: pointer;
+        }
+
+        .btn-save:hover { background: #4338ca; }
+    </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <div class="logo-box">
+        <div class="logo-icon">N</div>
+        <div class="logo-text">Nexus One <span>RNA University</span></div>
+    </div>
+
+    <div class="menu-label">Overview</div>
+    <div class="menu">
+        <a href="/">🗂 Dashboard</a>
+        <a href="/reports">📈 Reports</a>
+    </div>
+
+    <div class="menu-label">Manage</div>
+    <div class="menu">
+        <a href="/students">👤 Students</a>
+        <a href="/teachers">🏫 Teachers</a>
+    </div>
+
+    <div class="menu-label">Operations</div>
+    <div class="menu">
+        <a href="/attendance" class="active">✅ Mark Attendance</a>
+        <a href="/leave">
+            📅 Leave Requests
+            <span class="badge" th:text="${pendingLeaveCount}"
+                  th:if="${pendingLeaveCount > 0}"></span>
+        </a>
+        <a href="/grades">📝 Results &amp; Grades</a>
+    </div>
+
+    <div class="sidebar-bottom">
+        <div class="avatar">AD</div>
+        <div class="user-info">Admin User <span>Administrator</span></div>
+    </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+    <div class="topbar">
+        <h1>Mark Attendance</h1>
+        <button class="theme-btn" onclick="toggleTheme()">
+            <span id="themeIcon">🌙</span>
+            <span id="themeLabel">Dark Mode</span>
+            <div class="toggle-track"><div class="toggle-thumb"></div></div>
+        </button>
+    </div>
+
+    <!-- Success banner -->
+    <div class="success-banner" id="successBanner">
+        ✅ Attendance saved successfully!
+    </div>
+
+    <form method="post" action="/attendance/save" id="attendanceForm">
+        <!-- Controls -->
+        <div class="controls">
+            <div class="control-group">
+                <label>Date</label>
+                <input type="date" name="date" id="dateInput"
+                       th:value="${selectedDate}"
+                       onchange="this.form.action='/attendance?date='+this.value; this.form.method='get'; this.form.submit()"/>
+            </div>
+            <div class="control-group">
+                <label>Teacher</label>
+                <select name="teacherId">
+                    <option value="">-- Select Teacher --</option>
+                    <option th:each="t : ${teachers}"
+                            th:value="${t.teacherId}"
+                            th:text="${t.name} + ' — ' + ${t.department}"
+                            th:selected="${selectedTeacherId == t.teacherId}">
+                    </option>
+                </select>
+            </div>
+            <div class="quick-set">
+                <label>Quick set all</label>
+                <div class="quick-btns">
+                    <button type="button" class="qbtn qbtn-p" onclick="setAll('P')">All Present</button>
+                    <button type="button" class="qbtn qbtn-a" onclick="setAll('A')">All Absent</button>
+                    <button type="button" class="qbtn qbtn-l" onclick="setAll('L')">All Late</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Student</th>
+                    <th>Course</th>
+                    <th>Status</th>
+                    <th>Remarks</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="row : ${rows}">
+                    <td th:text="${row['counter']}"></td>
+                    <td>
+                        <div class="student-cell">
+                            <div class="s-avatar"
+                                 th:attr="data-name=${row['initials']}">
+                            </div>
+                            <span th:text="${row['name']}"></span>
+                        </div>
+                    </td>
+                    <td th:text="${row['department']}"></td>
+                    <td>
+                        <div class="status-group">
+                            <!-- Hidden input holds the value -->
+                            <input type="hidden"
+                                   th:name="'status_' + ${row['studentId']}"
+                                   th:id="'status_' + ${row['studentId']}"
+                                   th:value="${row['status']}"/>
+
+                            <button type="button" class="status-btn"
+                                    th:id="'btn_P_' + ${row['studentId']}"
+                                    th:onclick="'setStatus(' + ${row['studentId']} + ', \'P\')'">P</button>
+
+                            <button type="button" class="status-btn"
+                                    th:id="'btn_A_' + ${row['studentId']}"
+                                    th:onclick="'setStatus(' + ${row['studentId']} + ', \'A\')'">A</button>
+
+                            <button type="button" class="status-btn"
+                                    th:id="'btn_L_' + ${row['studentId']}"
+                                    th:onclick="'setStatus(' + ${row['studentId']} + ', \'L\')'">L</button>
+
+                            <button type="button" class="status-btn"
+                                    th:id="'btn_E_' + ${row['studentId']}"
+                                    th:onclick="'setStatus(' + ${row['studentId']} + ', \'E\')'">E</button>
+
+                            <span class="status-label"
+                                  th:id="'lbl_' + ${row['studentId']}">
+                                </span>
+                        </div>
+                    </td>
+                    <td>
+                        <input type="text" class="remark-input"
+                               th:name="'remark_' + ${row['studentId']}"
+                               th:value="${row['remark']}"
+                               placeholder="Optional remark..."/>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            <div class="save-row">
+                <button type="submit" class="btn-save">💾 Save Attendance</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Theme
+    function toggleTheme() {
+        document.body.classList.toggle('dark');
+        const isDark = document.body.classList.contains('dark');
+        document.getElementById('themeIcon').textContent  = isDark ? '☀️' : '🌙';
+        document.getElementById('themeLabel').textContent = isDark ? 'Light Mode' : 'Dark Mode';
+        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        if (localStorage.getItem('theme') === 'dark') {
+            document.body.classList.add('dark');
+            document.getElementById('themeIcon').textContent  = '☀️';
+            document.getElementById('themeLabel').textContent = 'Light Mode';
+        }
+
+        // Avatar colors
+        const colors = ['#4f46e5','#0891b2','#16a34a','#d97706','#dc2626','#9333ea','#0d9488'];
+        document.querySelectorAll('.s-avatar').forEach((el, i) => {
+            el.style.background = colors[i % 7];
+            el.textContent = el.getAttribute('data-name');
+        });
+
+        // Init all status buttons from hidden inputs
+        document.querySelectorAll('input[type=hidden][name^=status_]').forEach(input => {
+            const sid = input.id.replace('status_', '');
+            updateButtons(sid, input.value);
+        });
+
+        // Show success banner
+        if (window.location.search.includes('saved=true')) {
+            document.getElementById('successBanner').classList.add('show');
+            setTimeout(() => document.getElementById('successBanner').classList.remove('show'), 3000);
+        }
+    });
+
+    function setStatus(studentId, status) {
+        document.getElementById('status_' + studentId).value = status;
+        updateButtons(studentId, status);
+    }
+
+    function updateButtons(sid, status) {
+        ['P','A','L','E'].forEach(s => {
+            const btn = document.getElementById('btn_' + s + '_' + sid);
+            if (btn) {
+                btn.className = 'status-btn' + (s === status ? ' active-' + s : '');
+            }
+        });
+        const lbl = document.getElementById('lbl_' + sid);
+        if (lbl) {
+            const labels = { P: 'Present', A: 'Absent', L: 'Late', E: 'Excused' };
+            lbl.textContent  = labels[status] || '';
+            lbl.className    = 'status-label lbl-' + status;
+        }
+    }
+
+    function setAll(status) {
+        document.querySelectorAll('input[type=hidden][name^=status_]').forEach(input => {
+            const sid = input.id.replace('status_', '');
+            input.value = status;
+            updateButtons(sid, status);
+        });
+    }
+</script>
+
+</body>
+</html>

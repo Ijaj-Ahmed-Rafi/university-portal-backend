@@ -1,0 +1,11 @@
+1|F M Javed Mehedi Shamrat|CSE|Software Engineering|Assistant Professor & Head
+2|Md. Abu Raihan|CSE|Database Systems|Lecturer
+3|Miss. Rokeya Akter|CSE|Data Structures & Algorithms|Lecturer & Program Coordinator
+4|Ishrat Zahan Raka|CSE|Web Technologies|Lecturer
+5|Md. Rahat Khan|CSE|Computer Networks|Lecturer
+6|Md. Abdur Razzak|CSE|Operating Systems|Lecturer
+7|Md. Hasibur Rahman|CSE|Artificial Intelligence|Lecturer
+8|Md. Iftekhar Hossain Tushar|CSE|Machine Learning|Lecturer on Probation
+9|Md. Sadi Al Huda|CSE|Computer Architecture|Lecturer
+10|Mst Anika Amzad|CSE|Discrete Mathematics|Lecturer
+11|Md Mohidul Alam|CSE|Object-Oriented Programming|Lecturer

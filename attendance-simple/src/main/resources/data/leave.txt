@@ -1,0 +1,3 @@
+1|4|Sadia Islam|CSE|2025-05-10|2025-05-12|Medical appointment|PENDING
+2|7|Jakir Hosen|CSE|2025-05-14|2025-05-14|Family emergency|PENDING
+3|3|Rahim Uddin|EEE|2025-05-08|2025-05-09|University sports event|PENDING
