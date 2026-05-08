@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Reports - Nexus One</title>
+  <meta charset="UTF-8"/>
+  <script src="/chart.umd.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+        --bg: #f4f6f9; --surface: #ffffff; --border: #eee;
+        --text: #1e1b4b; --subtext: #888; --sidebar-bg: #ffffff;
+        --card-shadow: 0 1px 4px rgba(0,0,0,0.06);
+        --active-bg: #eef2ff; --active-color: #4f46e5;
+        --hover-bg: #f5f5f5;
+        font-family: 'Segoe UI', sans-serif;
+        background: var(--bg); display: flex;
+    }
+
+    body.dark {
+        --bg: #0f0f1a; --surface: #1a1a2e; --border: #2a2a3e;
+        --text: #e0e0ff; --subtext: #888aaa; --sidebar-bg: #13132a;
+        --card-shadow: 0 1px 4px rgba(0,0,0,0.3);
+        --active-bg: #2a2a4e; --active-color: #818cf8;
+        --hover-bg: #1e1e3a;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+        width: 220px; min-height: 100vh; background: var(--sidebar-bg);
+        border-right: 1px solid var(--border); display: flex;
+        flex-direction: column; padding: 20px 15px;
+        position: fixed; top: 0; left: 0; bottom: 0;
+    }
+
+    .logo-box { display: flex; align-items: center; gap: 10px; margin-bottom: 30px; }
+
+    .logo-icon {
+        width: 36px; height: 36px; background: #4f46e5; border-radius: 8px;
+        display: flex; align-items: center; justify-content: center;
+        color: white; font-weight: bold; font-size: 16px;
+    }
+
+    .logo-text { font-weight: 700; font-size: 14px; color: var(--text); line-height: 1.2; }
+    .logo-text span { color: var(--subtext); font-weight: 400; font-size: 12px; display: block; }
+
+    .menu-label {
+        font-size: 10px; color: var(--subtext); text-transform: uppercase;
+        letter-spacing: 1px; margin: 15px 0 6px 10px;
+    }
+
+    .menu a {
+        display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+        border-radius: 8px; text-decoration: none; color: var(--subtext);
+        font-size: 14px; margin-bottom: 3px;
+    }
+
+    .menu a.active { background: var(--active-bg); color: var(--active-color); font-weight: 600; }
+    .menu a:hover  { background: var(--hover-bg); }
+
+    .badge {
+        background: #ef4444; color: white; border-radius: 10px;
+        font-size: 10px; padding: 1px 6px; margin-left: auto;
+    }
+
+    .sidebar-bottom {
+        margin-top: auto; display: flex; align-items: center;
+        gap: 10px; padding: 10px; border-top: 1px solid var(--border);
+    }
+
+    .avatar {
+        width: 34px; height: 34px; border-radius: 50%; background: #4f46e5;
+        color: white; display: flex; align-items: center;
+        justify-content: center; font-size: 12px; font-weight: 700;
+    }
+
+    .user-info { font-size: 13px; font-weight: 600; color: var(--text); }
+    .user-info span { color: var(--subtext); font-weight: 400; font-size: 11px; display: block; }
+
+    /* MAIN */
+    .main { margin-left: 220px; flex: 1; padding: 25px; display: flex; flex-direction: column; }
+
+    .topbar {
+        display: flex; align-items: center;
+        justify-content: space-between; margin-bottom: 20px;
+    }
+
+    .topbar h1 { font-size: 22px; font-weight: 700; color: var(--text); }
+
+    .theme-btn {
+        display: flex; align-items: center; gap: 8px;
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: 50px; padding: 7px 16px; cursor: pointer;
+        font-size: 13px; font-weight: 600; color: var(--text);
+        box-shadow: var(--card-shadow);
+    }
+
+    .toggle-track {
+        width: 34px; height: 18px; background: #ccc;
+        border-radius: 20px; position: relative; transition: background 0.3s;
+    }
+
+    body.dark .toggle-track { background: #4f46e5; }
+
+    .toggle-thumb {
+        width: 14px; height: 14px; background: white; border-radius: 50%;
+        position: absolute; top: 2px; left: 2px; transition: left 0.3s;
+    }
+
+    body.dark .toggle-thumb { left: 18px; }
+
+    /* Layout */
+    .content-row { display: flex; gap: 20px; flex: 1; }
+
+    /* Student list sidebar */
+    .student-sidebar {
+        width: 220px; flex-shrink: 0;
+        background: var(--surface); border-radius: 12px;
+        box-shadow: var(--card-shadow); overflow-y: auto;
+        max-height: calc(100vh - 140px);
+    }
+
+    .sidebar-header {
+        padding: 16px; border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-header h3 { font-size: 13px; font-weight: 700; color: var(--text); }
+    .sidebar-header p  { font-size: 11px; color: var(--subtext); }
+
+    .student-item {
+        display: flex; align-items: center; gap: 10px;
+        padding: 12px 14px; cursor: pointer;
+        border-bottom: 1px solid var(--border);
+        text-decoration: none;
+        transition: background 0.15s;
+    }
+
+    .student-item:hover    { background: var(--hover-bg); }
+    .student-item.selected { background: var(--active-bg); }
+
+    .si-avatar {
+        width: 34px; height: 34px; border-radius: 50%;
+        color: white; display: flex; align-items: center;
+        justify-content: center; font-size: 11px; font-weight: 700;
+        flex-shrink: 0;
+    }
+
+    .si-name { font-size: 12px; font-weight: 600; color: var(--text); }
+    .si-dept { font-size: 11px; color: var(--subtext); }
+
+    .si-pct {
+        margin-left: auto; font-size: 11px; font-weight: 700;
+        padding: 2px 7px; border-radius: 10px;
+    }
+
+    .pct-good     { background: #dcfce7; color: #16a34a; }
+    .pct-warning  { background: #fef3c7; color: #d97706; }
+    .pct-critical { background: #fee2e2; color: #dc2626; }
+
+    /* Detail panel */
+    .detail-panel { flex: 1; display: flex; flex-direction: column; gap: 16px; }
+
+    /* Student header card */
+    .student-header-card {
+        background: var(--surface); border-radius: 12px;
+        padding: 20px; box-shadow: var(--card-shadow);
+        display: flex; align-items: center; gap: 16px;
+    }
+
+    .big-avatar {
+        width: 54px; height: 54px; border-radius: 50%;
+        background: #4f46e5; color: white;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 18px; font-weight: 700;
+    }
+
+    .sh-info h2 { font-size: 18px; font-weight: 700; color: var(--text); }
+    .sh-info p  { font-size: 13px; color: var(--subtext); }
+
+    .sh-tags { display: flex; gap: 6px; margin-top: 6px; }
+
+    .tag {
+        background: var(--active-bg); color: var(--active-color);
+        border-radius: 6px; font-size: 11px; padding: 2px 8px; font-weight: 600;
+    }
+
+    .sh-right { margin-left: auto; text-align: center; }
+
+    .export-btn {
+        background: #f4f6f9; color: #4f46e5;
+        border: 1px solid #4f46e5; border-radius: 8px;
+        padding: 8px 14px; font-size: 12px; font-weight: 600;
+        cursor: pointer; text-decoration: none; display: inline-block;
+    }
+
+    /* Circle */
+    .circle-wrap { position: relative; width: 70px; height: 70px; margin: 0 auto 8px; }
+    .circle-wrap svg { transform: rotate(-90deg); }
+    .c-bg { fill: none; stroke: #e5e7eb; stroke-width: 6; }
+    .c-fg { fill: none; stroke: #4ade80; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 188; }
+    .c-text {
+        position: absolute; top: 50%; left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 13px; font-weight: 700; color: var(--text);
+    }
+
+    /* Stats row */
+    .stats-row {
+        display: grid; grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+    }
+
+    .stat-card {
+        background: var(--surface); border-radius: 12px;
+        padding: 16px; box-shadow: var(--card-shadow); text-align: center;
+    }
+
+    .stat-card .num { font-size: 28px; font-weight: 700; color: var(--text); }
+    .stat-card .lbl { font-size: 12px; color: var(--subtext); margin-top: 2px; }
+    .stat-card .bar { height: 3px; border-radius: 2px; margin-top: 8px; }
+
+    /* Overall card */
+    .overall-card {
+        background: var(--surface); border-radius: 12px;
+        padding: 20px; box-shadow: var(--card-shadow);
+    }
+
+    .overall-pct { font-size: 36px; font-weight: 700; color: #4ade80; margin-bottom: 8px; }
+
+    .progress-bar-bg {
+        height: 8px; background: #f3f4f6; border-radius: 4px; overflow: hidden;
+    }
+
+    .progress-bar { height: 100%; border-radius: 4px; }
+
+    .feedback {
+        margin-top: 10px; padding: 10px 14px; border-radius: 8px;
+        font-size: 13px; font-weight: 600;
+    }
+
+    .feedback-good     { background: #dcfce7; color: #16a34a; }
+    .feedback-warning  { background: #fef3c7; color: #d97706; }
+    .feedback-critical { background: #fee2e2; color: #dc2626; }
+
+    /* Chart card */
+    .chart-card {
+        background: var(--surface); border-radius: 12px;
+        padding: 20px; box-shadow: var(--card-shadow);
+    }
+
+    .chart-card h3 { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 14px; }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="logo-box">
+    <div class="logo-icon">N</div>
+    <div class="logo-text">Nexus One <span>RNA University</span></div>
+  </div>
+
+  <div class="menu-label">Overview</div>
+  <div class="menu">
+    <a href="/">🗂 Dashboard</a>
+    <a href="/reports" class="active">📈 Reports</a>
+  </div>
+
+  <div class="menu-label">Manage</div>
+  <div class="menu">
+    <a href="/students">👤 Students</a>
+    <a href="/teachers">🏫 Teachers</a>
+  </div>
+
+  <div class="menu-label">Operations</div>
+  <div class="menu">
+    <a href="/attendance">✅ Mark Attendance</a>
+    <a href="/leave">
+      📅 Leave Requests
+      <span class="badge" th:text="${pendingLeaveCount}"
+            th:if="${pendingLeaveCount > 0}"></span>
+    </a>
+    <a href="/grades">📝 Results &amp; Grades</a>
+  </div>
+
+  <div class="sidebar-bottom">
+    <div class="avatar">AD</div>
+    <div class="user-info">Admin User <span>Administrator</span></div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div>
+      <h1>Reports</h1>
+    </div>
+    <div style="display:flex;gap:12px;align-items:center;">
+      <a href="/reports/export" class="export-btn">⬇ Export CSV</a>
+      <button class="theme-btn" onclick="toggleTheme()">
+        <span id="themeIcon">🌙</span>
+        <span id="themeLabel">Dark Mode</span>
+        <div class="toggle-track"><div class="toggle-thumb"></div></div>
+      </button>
+    </div>
+  </div>
+
+  <div class="content-row">
+
+    <!-- Student List Sidebar -->
+    <div class="student-sidebar">
+      <div class="sidebar-header">
+        <h3>Attendance Reports</h3>
+        <p>Per-student breakdown</p>
+      </div>
+      <a th:each="s, stat : ${summaryList}"
+         th:href="'/reports?studentId=' + ${s['studentId']}"
+         class="student-item"
+         th:classappend="${selectedId == s['studentId']} ? ' selected'">
+        <div class="si-avatar"
+             th:attr="data-idx=${stat.index}"
+             th:text="${s['initials']}">
+        </div>
+        <div>
+          <div class="si-name" th:text="${s['name']}"></div>
+          <div class="si-dept" th:text="${s['department']}"></div>
+        </div>
+        <span class="si-pct"
+              th:attr="data-pct=${s['percentage']}"
+              th:text="${s['percentage']} + '%'">
+                </span>
+      </a>
+    </div>
+
+    <!-- Detail Panel -->
+    <div class="detail-panel" th:if="${selected != null}">
+
+      <!-- Student Header -->
+      <div class="student-header-card">
+        <div class="big-avatar"
+             th:text="${selected['initials']}"
+             th:attr="data-selected=true">
+        </div>
+        <div class="sh-info">
+          <h2 th:text="${selected['name']}"></h2>
+          <p  th:text="${selected['email']}"></p>
+          <div class="sh-tags">
+            <span class="tag" th:text="${selected['department']}"></span>
+            <span class="tag" th:text="${selected['batch']}"></span>
+          </div>
+        </div>
+        <div class="sh-right">
+          <div class="circle-wrap">
+            <svg width="70" height="70" viewBox="0 0 70 70">
+              <circle class="c-bg" cx="35" cy="35" r="30"/>
+              <circle class="c-fg" cx="35" cy="35" r="30"
+                      th:style="'stroke-dashoffset:' + (188 - (188 * ${selected['percentage']} / 100))"/>
+            </svg>
+            <div class="c-text" th:text="${selected['percentage']} + '%'"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="num" th:text="${selected['total']}"></div>
+          <div class="lbl">Total</div>
+          <div class="bar" style="background:#6366f1"></div>
+        </div>
+        <div class="stat-card">
+          <div class="num" style="color:#22c55e" th:text="${selected['present']}"></div>
+          <div class="lbl">Present</div>
+          <div class="bar" style="background:#22c55e"></div>
+        </div>
+        <div class="stat-card">
+          <div class="num" style="color:#ef4444" th:text="${selected['absent']}"></div>
+          <div class="lbl">Absent</div>
+          <div class="bar" style="background:#ef4444"></div>
+        </div>
+      </div>
+
+      <!-- Overall Attendance -->
+      <div class="overall-card">
+        <div style="font-size:13px;color:var(--subtext);margin-bottom:4px;">Overall attendance</div>
+        <div class="overall-pct" th:text="${selected['percentage']} + '%'"></div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar"
+               th:style="'width:' + ${selected['percentage']} + '%;' +
+                                   'background:' + (${selected['percentage']} >= 75 ? '#4ade80' : '#f87171')">
+          </div>
+        </div>
+        <div class="feedback"
+             th:attr="data-pct=${selected['percentage']}"
+             th:text="${selected['feedback']}">
+        </div>
+      </div>
+
+      <!-- Monthly Chart -->
+      <div class="chart-card">
+        <h3>Monthly breakdown</h3>
+        <canvas id="monthlyChart" height="100"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script th:inline="javascript">
+  // Theme
+  function toggleTheme() {
+      document.body.classList.toggle('dark');
+      const isDark = document.body.classList.contains('dark');
+      document.getElementById('themeIcon').textContent  = isDark ? '☀️' : '🌙';
+      document.getElementById('themeLabel').textContent = isDark ? 'Light Mode' : 'Dark Mode';
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+      if (localStorage.getItem('theme') === 'dark') {
+          document.body.classList.add('dark');
+          document.getElementById('themeIcon').textContent  = '☀️';
+          document.getElementById('themeLabel').textContent = 'Light Mode';
+      }
+
+      // Student list avatar colors
+      const colors = ['#4f46e5','#0891b2','#16a34a','#d97706','#dc2626','#9333ea','#0d9488'];
+      document.querySelectorAll('.si-avatar').forEach(el => {
+          const idx = parseInt(el.getAttribute('data-idx'));
+          el.style.background = colors[idx % 7];
+      });
+
+      // Pct badge colors
+      document.querySelectorAll('.si-pct').forEach(el => {
+          const pct = parseFloat(el.getAttribute('data-pct'));
+          el.className = 'si-pct ' + (pct >= 75 ? 'pct-good' : pct >= 60 ? 'pct-warning' : 'pct-critical');
+      });
+
+      // Feedback color
+      const fb = document.querySelector('.feedback');
+      if (fb) {
+          const pct = parseFloat(fb.getAttribute('data-pct'));
+          fb.className = 'feedback ' + (pct >= 75 ? 'feedback-good' : pct >= 60 ? 'feedback-warning' : 'feedback-critical');
+      }
+
+      // Big avatar color
+      const bigAvatar = document.querySelector('.big-avatar');
+      if (bigAvatar) bigAvatar.style.background = '#4f46e5';
+
+      // Monthly chart
+      const canvas = document.getElementById('monthlyChart');
+      if (canvas) {
+          const monthly = /*[[${selected?.monthly}]]*/ {};
+          const labels  = Object.keys(monthly);
+          const present = labels.map(m => monthly[m][0]);
+          const absent  = labels.map(m => monthly[m][1]);
+          const late    = labels.map(m => monthly[m][2]);
+
+          new Chart(canvas, {
+              type: 'bar',
+              data: {
+                  labels: labels,
+                  datasets: [
+                      { label: 'Present', data: present, backgroundColor: '#4ade80', borderRadius: 4 },
+                      { label: 'Absent',  data: absent,  backgroundColor: '#f87171', borderRadius: 4 },
+                      { label: 'Late',    data: late,    backgroundColor: '#fb923c', borderRadius: 4 }
+                  ]
+              },
+              options: {
+                  responsive: true,
+                  plugins: { legend: { position: 'bottom' } },
+                  scales: {
+                      x: { grid: { display: false } },
+                      y: { beginAtZero: true, ticks: { stepSize: 1 } }
+                  }
+              }
+          });
+      }
+  });
+</script>
+
+</body>
+</html>
