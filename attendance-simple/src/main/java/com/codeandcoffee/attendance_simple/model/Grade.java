@@ -4,24 +4,32 @@ public class Grade {
 
     private int studentId;
     private String studentName;
+    private String department;
+    private String courseCode;
     private String subject;
-    private int marks;          // out of 100
-    private String letterGrade; // A+, A, A-, B+, B, B-, C+, C, D, F
-    private double gpa;         // 4.00, 3.75, 3.50 etc.
+    private double credits;
+    private int marks;
+    private String letterGrade;
+    private double gpa;
+    private String semester;
 
     public Grade() {}
 
-    public Grade(int studentId, String studentName,
-                 String subject, int marks) {
-        this.studentId = studentId;
+    public Grade(int studentId, String studentName, String department,
+                 String courseCode, String subject, double credits,
+                 int marks, String semester) {
+        this.studentId   = studentId;
         this.studentName = studentName;
-        this.subject = subject;
-        this.marks = marks;
+        this.department  = department;
+        this.courseCode  = courseCode;
+        this.subject     = subject;
+        this.credits     = credits;
+        this.marks       = marks;
+        this.semester    = semester;
         this.letterGrade = calculateLetterGrade(marks);
-        this.gpa = calculateGpa(marks);
+        this.gpa         = calculateGpa(marks);
     }
 
-    // Auto-calculate letter grade from marks
     public static String calculateLetterGrade(int marks) {
         if (marks >= 80) return "A+";
         else if (marks >= 75) return "A";
@@ -35,7 +43,6 @@ public class Grade {
         else return "F";
     }
 
-    // Auto-calculate GPA from marks
     public static double calculateGpa(int marks) {
         if (marks >= 80) return 4.00;
         else if (marks >= 75) return 3.75;
@@ -49,20 +56,30 @@ public class Grade {
         else return 0.00;
     }
 
+    // Getters & Setters
     public int getStudentId() { return studentId; }
     public void setStudentId(int studentId) { this.studentId = studentId; }
 
     public String getStudentName() { return studentName; }
     public void setStudentName(String studentName) { this.studentName = studentName; }
 
+    public String getDepartment() { return department; }
+    public void setDepartment(String department) { this.department = department; }
+
+    public String getCourseCode() { return courseCode; }
+    public void setCourseCode(String courseCode) { this.courseCode = courseCode; }
+
     public String getSubject() { return subject; }
     public void setSubject(String subject) { this.subject = subject; }
 
+    public double getCredits() { return credits; }
+    public void setCredits(double credits) { this.credits = credits; }
+
     public int getMarks() { return marks; }
     public void setMarks(int marks) {
-        this.marks = marks;
+        this.marks       = marks;
         this.letterGrade = calculateLetterGrade(marks);
-        this.gpa = calculateGpa(marks);
+        this.gpa         = calculateGpa(marks);
     }
 
     public String getLetterGrade() { return letterGrade; }
@@ -70,4 +87,7 @@ public class Grade {
 
     public double getGpa() { return gpa; }
     public void setGpa(double gpa) { this.gpa = gpa; }
+
+    public String getSemester() { return semester; }
+    public void setSemester(String semester) { this.semester = semester; }
 }

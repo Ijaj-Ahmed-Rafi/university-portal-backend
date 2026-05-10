@@ -7,6 +7,10 @@
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
+    :root {
+        --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
     body {
         --bg: #f4f6f9; --surface: #ffffff; --border: #eee;
         --text: #1e1b4b; --subtext: #888; --sidebar-bg: #ffffff;
@@ -14,7 +18,10 @@
         --active-bg: #eef2ff; --active-color: #4f46e5;
         --hover-bg: #f5f5f5;
         font-family: 'Segoe UI', sans-serif;
-        background: var(--bg); display: flex;
+        background: var(--bg);
+        transition: var(--transition);
+        min-height: 100vh;
+        overflow-x: hidden;
     }
 
     body.dark {
@@ -25,236 +32,206 @@
         --hover-bg: #1e1e3a;
     }
 
+    /* SIDEBAR OVERLAY */
+    .sidebar-overlay {
+        display: none;
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px);
+        z-index: 999;
+    }
+    .sidebar-overlay.open { display: block; }
+
     /* SIDEBAR */
     .sidebar {
-        width: 220px; min-height: 100vh; background: var(--sidebar-bg);
-        border-right: 1px solid var(--border); display: flex;
-        flex-direction: column; padding: 20px 15px;
-        position: fixed; top: 0; left: 0; bottom: 0;
+        width: 260px; height: 100vh;
+        background: var(--sidebar-bg);
+        border-right: 1px solid var(--border);
+        display: flex; flex-direction: column;
+        padding: 24px 16px; position: fixed;
+        top: 0; left: 0; z-index: 1000;
+        transform: translateX(-100%);
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
-    .logo-box { display: flex; align-items: center; gap: 10px; margin-bottom: 30px; }
+    .sidebar.open { transform: translateX(0); }
 
+    .logo-box { display: flex; align-items: center; gap: 12px; margin-bottom: 32px; padding: 0 8px; }
     .logo-icon {
-        width: 36px; height: 36px; background: #4f46e5; border-radius: 8px;
-        display: flex; align-items: center; justify-content: center;
-        color: white; font-weight: bold; font-size: 16px;
+        width: 40px; height: 40px; background: #4f46e5;
+        border-radius: 10px; display: flex; align-items: center;
+        justify-content: center; color: white; font-weight: bold; font-size: 18px;
     }
-
-    .logo-text { font-weight: 700; font-size: 14px; color: var(--text); line-height: 1.2; }
+    .logo-text { font-weight: 700; font-size: 15px; color: var(--text); line-height: 1.2; }
     .logo-text span { color: var(--subtext); font-weight: 400; font-size: 12px; display: block; }
 
     .menu-label {
-        font-size: 10px; color: var(--subtext); text-transform: uppercase;
-        letter-spacing: 1px; margin: 15px 0 6px 10px;
+        font-size: 11px; color: var(--subtext);
+        text-transform: uppercase; letter-spacing: 1.2px; margin: 20px 0 8px 12px;
+        font-weight: 600;
     }
 
     .menu a {
-        display: flex; align-items: center; gap: 10px; padding: 10px 12px;
-        border-radius: 8px; text-decoration: none; color: var(--subtext);
-        font-size: 14px; margin-bottom: 3px;
+        display: flex; align-items: center; gap: 12px;
+        padding: 12px 14px; border-radius: 10px;
+        text-decoration: none; color: var(--subtext);
+        font-size: 14px; margin-bottom: 4px; transition: var(--transition);
     }
-
     .menu a.active { background: var(--active-bg); color: var(--active-color); font-weight: 600; }
-    .menu a:hover  { background: var(--hover-bg); }
+    .menu a:hover:not(.active) { background: var(--hover-bg); color: var(--text); }
 
     .badge {
         background: #ef4444; color: white; border-radius: 10px;
-        font-size: 10px; padding: 1px 6px; margin-left: auto;
+        font-size: 10px; padding: 2px 7px; margin-left: auto;
     }
 
     .sidebar-bottom {
         margin-top: auto; display: flex; align-items: center;
-        gap: 10px; padding: 10px; border-top: 1px solid var(--border);
+        gap: 12px; padding: 16px 8px; border-top: 1px solid var(--border);
     }
-
     .avatar {
-        width: 34px; height: 34px; border-radius: 50%; background: #4f46e5;
-        color: white; display: flex; align-items: center;
-        justify-content: center; font-size: 12px; font-weight: 700;
+        width: 38px; height: 38px; border-radius: 12px;
+        background: #4f46e5; color: white;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 13px; font-weight: 700;
     }
-
-    .user-info { font-size: 13px; font-weight: 600; color: var(--text); }
-    .user-info span { color: var(--subtext); font-weight: 400; font-size: 11px; display: block; }
+    .user-info { font-size: 14px; font-weight: 600; color: var(--text); }
+    .user-info span { color: var(--subtext); font-weight: 400; font-size: 12px; display: block; }
 
     /* MAIN */
-    .main { margin-left: 220px; flex: 1; padding: 25px; display: flex; flex-direction: column; }
+    .main { width: 100%; padding: 32px; transition: var(--transition); }
 
     .topbar {
         display: flex; align-items: center;
-        justify-content: space-between; margin-bottom: 20px;
+        justify-content: space-between; margin-bottom: 32px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 16px; }
+    .topbar h1 { font-size: 26px; font-weight: 700; color: var(--text); }
+
+    .menu-btn {
+        display: flex; align-items: center; justify-content: center;
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: 10px; padding: 10px; cursor: pointer;
+        color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,0.05);
     }
 
-    .topbar h1 { font-size: 22px; font-weight: 700; color: var(--text); }
-
     .theme-btn {
-        display: flex; align-items: center; gap: 8px;
+        display: flex; align-items: center; gap: 10px;
         background: var(--surface); border: 1px solid var(--border);
-        border-radius: 50px; padding: 7px 16px; cursor: pointer;
+        border-radius: 50px; padding: 8px 18px; cursor: pointer;
         font-size: 13px; font-weight: 600; color: var(--text);
-        box-shadow: var(--card-shadow);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05); transition: var(--transition);
     }
 
     .toggle-track {
-        width: 34px; height: 18px; background: #ccc;
+        width: 36px; height: 20px; background: #cbd5e1;
         border-radius: 20px; position: relative; transition: background 0.3s;
     }
-
     body.dark .toggle-track { background: #4f46e5; }
-
     .toggle-thumb {
         width: 14px; height: 14px; background: white; border-radius: 50%;
-        position: absolute; top: 2px; left: 2px; transition: left 0.3s;
+        position: absolute; top: 3px; left: 3px; transition: left 0.3s;
     }
-
-    body.dark .toggle-thumb { left: 18px; }
+    body.dark .toggle-thumb { left: 19px; }
 
     /* Layout */
-    .content-row { display: flex; gap: 20px; flex: 1; }
+    .content-row { display: flex; gap: 24px; }
 
-    /* Student list sidebar */
+    /* Student list sidebar (The inner one for selection) */
     .student-sidebar {
-        width: 220px; flex-shrink: 0;
-        background: var(--surface); border-radius: 12px;
-        box-shadow: var(--card-shadow); overflow-y: auto;
-        max-height: calc(100vh - 140px);
+        width: 280px; flex-shrink: 0;
+        background: var(--surface); border-radius: 16px;
+        box-shadow: var(--card-shadow); border: 1px solid var(--border);
+        overflow-y: auto; max-height: calc(100vh - 160px);
     }
 
-    .sidebar-header {
-        padding: 16px; border-bottom: 1px solid var(--border);
-    }
-
-    .sidebar-header h3 { font-size: 13px; font-weight: 700; color: var(--text); }
-    .sidebar-header p  { font-size: 11px; color: var(--subtext); }
+    .sidebar-header { padding: 20px; border-bottom: 1px solid var(--border); }
+    .sidebar-header h3 { font-size: 15px; font-weight: 700; color: var(--text); }
+    .sidebar-header p  { font-size: 12px; color: var(--subtext); margin-top: 4px; }
 
     .student-item {
-        display: flex; align-items: center; gap: 10px;
-        padding: 12px 14px; cursor: pointer;
+        display: flex; align-items: center; gap: 12px;
+        padding: 16px 20px; cursor: pointer;
         border-bottom: 1px solid var(--border);
-        text-decoration: none;
-        transition: background 0.15s;
+        text-decoration: none; transition: background 0.2s;
     }
-
     .student-item:hover    { background: var(--hover-bg); }
-    .student-item.selected { background: var(--active-bg); }
+    .student-item.selected { background: var(--active-bg); border-left: 4px solid var(--active-color); }
 
     .si-avatar {
-        width: 34px; height: 34px; border-radius: 50%;
+        width: 40px; height: 40px; border-radius: 12px;
         color: white; display: flex; align-items: center;
-        justify-content: center; font-size: 11px; font-weight: 700;
+        justify-content: center; font-size: 14px; font-weight: 700;
         flex-shrink: 0;
     }
-
-    .si-name { font-size: 12px; font-weight: 600; color: var(--text); }
-    .si-dept { font-size: 11px; color: var(--subtext); }
-
-    .si-pct {
-        margin-left: auto; font-size: 11px; font-weight: 700;
-        padding: 2px 7px; border-radius: 10px;
-    }
+    .si-name { font-size: 14px; font-weight: 600; color: var(--text); }
+    .si-dept { font-size: 12px; color: var(--subtext); }
+    .si-pct { margin-left: auto; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 8px; }
 
     .pct-good     { background: #dcfce7; color: #16a34a; }
     .pct-warning  { background: #fef3c7; color: #d97706; }
     .pct-critical { background: #fee2e2; color: #dc2626; }
 
     /* Detail panel */
-    .detail-panel { flex: 1; display: flex; flex-direction: column; gap: 16px; }
+    .detail-panel { flex: 1; display: flex; flex-direction: column; gap: 24px; }
 
-    /* Student header card */
     .student-header-card {
-        background: var(--surface); border-radius: 12px;
-        padding: 20px; box-shadow: var(--card-shadow);
-        display: flex; align-items: center; gap: 16px;
+        background: var(--surface); border-radius: 16px;
+        padding: 24px; box-shadow: var(--card-shadow);
+        display: flex; align-items: center; gap: 20px; border: 1px solid var(--border);
     }
-
     .big-avatar {
-        width: 54px; height: 54px; border-radius: 50%;
+        width: 64px; height: 64px; border-radius: 16px;
         background: #4f46e5; color: white;
         display: flex; align-items: center; justify-content: center;
-        font-size: 18px; font-weight: 700;
+        font-size: 24px; font-weight: 700;
     }
+    .sh-info h2 { font-size: 22px; font-weight: 700; color: var(--text); }
+    .sh-info p  { font-size: 14px; color: var(--subtext); }
+    .tag { background: var(--active-bg); color: var(--active-color); border-radius: 6px; font-size: 12px; padding: 4px 12px; font-weight: 600; margin-top: 8px; display: inline-block; }
 
-    .sh-info h2 { font-size: 18px; font-weight: 700; color: var(--text); }
-    .sh-info p  { font-size: 13px; color: var(--subtext); }
-
-    .sh-tags { display: flex; gap: 6px; margin-top: 6px; }
-
-    .tag {
-        background: var(--active-bg); color: var(--active-color);
-        border-radius: 6px; font-size: 11px; padding: 2px 8px; font-weight: 600;
-    }
-
-    .sh-right { margin-left: auto; text-align: center; }
-
+    .sh-right { margin-left: auto; }
     .export-btn {
-        background: #f4f6f9; color: #4f46e5;
-        border: 1px solid #4f46e5; border-radius: 8px;
-        padding: 8px 14px; font-size: 12px; font-weight: 600;
-        cursor: pointer; text-decoration: none; display: inline-block;
+        background: transparent; color: #4f46e5;
+        border: 1.5px solid #4f46e5; border-radius: 10px;
+        padding: 10px 20px; font-size: 13px; font-weight: 600;
+        cursor: pointer; text-decoration: none; display: inline-block; transition: 0.2s;
     }
+    .export-btn:hover { background: #4f46e5; color: white; }
 
-    /* Circle */
-    .circle-wrap { position: relative; width: 70px; height: 70px; margin: 0 auto 8px; }
+    /* Progress Circle */
+    .circle-wrap { position: relative; width: 80px; height: 80px; }
     .circle-wrap svg { transform: rotate(-90deg); }
-    .c-bg { fill: none; stroke: #e5e7eb; stroke-width: 6; }
-    .c-fg { fill: none; stroke: #4ade80; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 188; }
-    .c-text {
-        position: absolute; top: 50%; left: 50%;
-        transform: translate(-50%, -50%);
-        font-size: 13px; font-weight: 700; color: var(--text);
-    }
+    .c-bg { fill: none; stroke: var(--bg); stroke-width: 6; }
+    .c-fg { fill: none; stroke: #4ade80; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 188; transition: stroke-dashoffset 1s ease-out; }
+    .c-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 15px; font-weight: 700; color: var(--text); }
 
-    /* Stats row */
-    .stats-row {
-        display: grid; grid-template-columns: repeat(3, 1fr);
-        gap: 14px;
-    }
+    /* Stats Grid */
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .stat-card { background: var(--surface); border-radius: 16px; padding: 24px; box-shadow: var(--card-shadow); border: 1px solid var(--border); text-align: center; }
+    .stat-card .num { font-size: 32px; font-weight: 700; color: var(--text); }
+    .stat-card .lbl { font-size: 13px; color: var(--subtext); margin-top: 4px; font-weight: 500; }
 
-    .stat-card {
-        background: var(--surface); border-radius: 12px;
-        padding: 16px; box-shadow: var(--card-shadow); text-align: center;
-    }
-
-    .stat-card .num { font-size: 28px; font-weight: 700; color: var(--text); }
-    .stat-card .lbl { font-size: 12px; color: var(--subtext); margin-top: 2px; }
-    .stat-card .bar { height: 3px; border-radius: 2px; margin-top: 8px; }
-
-    /* Overall card */
-    .overall-card {
-        background: var(--surface); border-radius: 12px;
-        padding: 20px; box-shadow: var(--card-shadow);
-    }
-
-    .overall-pct { font-size: 36px; font-weight: 700; color: #4ade80; margin-bottom: 8px; }
-
-    .progress-bar-bg {
-        height: 8px; background: #f3f4f6; border-radius: 4px; overflow: hidden;
-    }
-
-    .progress-bar { height: 100%; border-radius: 4px; }
-
-    .feedback {
-        margin-top: 10px; padding: 10px 14px; border-radius: 8px;
-        font-size: 13px; font-weight: 600;
-    }
+    /* Chart/Overall Card */
+    .card-base { background: var(--surface); border-radius: 16px; padding: 24px; box-shadow: var(--card-shadow); border: 1px solid var(--border); }
+    .overall-pct { font-size: 42px; font-weight: 700; color: #4ade80; margin-bottom: 12px; }
+    .progress-bar-bg { height: 10px; background: var(--bg); border-radius: 10px; overflow: hidden; }
+    .progress-bar { height: 100%; border-radius: 10px; transition: width 1s ease-out; }
+    .feedback { margin-top: 16px; padding: 12px 18px; border-radius: 10px; font-size: 14px; font-weight: 600; }
 
     .feedback-good     { background: #dcfce7; color: #16a34a; }
     .feedback-warning  { background: #fef3c7; color: #d97706; }
     .feedback-critical { background: #fee2e2; color: #dc2626; }
-
-    /* Chart card */
-    .chart-card {
-        background: var(--surface); border-radius: 12px;
-        padding: 20px; box-shadow: var(--card-shadow);
-    }
-
-    .chart-card h3 { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 14px; }
   </style>
 </head>
 <body>
 
-<!-- SIDEBAR -->
-<div class="sidebar">
+<!-- SIDEBAR OVERLAY -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<!-- GLOBAL SIDEBAR -->
+<div class="sidebar" id="sidebar">
   <div class="logo-box">
     <div class="logo-icon">N</div>
     <div class="logo-text">Nexus One <span>RNA University</span></div>
@@ -277,8 +254,7 @@
     <a href="/attendance">✅ Mark Attendance</a>
     <a href="/leave">
       📅 Leave Requests
-      <span class="badge" th:text="${pendingLeaveCount}"
-            th:if="${pendingLeaveCount > 0}"></span>
+      <span class="badge" th:text="${pendingLeaveCount}" th:if="${pendingLeaveCount > 0}"></span>
     </a>
     <a href="/grades">📝 Results &amp; Grades</a>
   </div>
@@ -289,10 +265,17 @@
   </div>
 </div>
 
-<!-- MAIN -->
+<!-- MAIN CONTENT -->
 <div class="main">
   <div class="topbar">
-    <div>
+    <div class="topbar-left">
+      <button class="menu-btn" onclick="toggleSidebar()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
       <h1>Reports</h1>
     </div>
     <div style="display:flex;gap:12px;align-items:center;">
@@ -306,29 +289,22 @@
   </div>
 
   <div class="content-row">
-
-    <!-- Student List Sidebar -->
+    <!-- Inner Student Selection Sidebar -->
     <div class="student-sidebar">
       <div class="sidebar-header">
-        <h3>Attendance Reports</h3>
-        <p>Per-student breakdown</p>
+        <h3>Attendance Breakdown</h3>
+        <p>Select a student to view details</p>
       </div>
       <a th:each="s, stat : ${summaryList}"
          th:href="'/reports?studentId=' + ${s['studentId']}"
          class="student-item"
          th:classappend="${selectedId == s['studentId']} ? ' selected'">
-        <div class="si-avatar"
-             th:attr="data-idx=${stat.index}"
-             th:text="${s['initials']}">
-        </div>
+        <div class="si-avatar" th:attr="data-idx=${stat.index}" th:text="${s['initials']}"></div>
         <div>
           <div class="si-name" th:text="${s['name']}"></div>
           <div class="si-dept" th:text="${s['department']}"></div>
         </div>
-        <span class="si-pct"
-              th:attr="data-pct=${s['percentage']}"
-              th:text="${s['percentage']} + '%'">
-                </span>
+        <span class="si-pct" th:attr="data-pct=${s['percentage']}" th:text="${s['percentage']} + '%'"></span>
       </a>
     </div>
 
@@ -337,21 +313,17 @@
 
       <!-- Student Header -->
       <div class="student-header-card">
-        <div class="big-avatar"
-             th:text="${selected['initials']}"
-             th:attr="data-selected=true">
-        </div>
+        <div class="big-avatar" th:text="${selected['initials']}"></div>
         <div class="sh-info">
           <h2 th:text="${selected['name']}"></h2>
-          <p  th:text="${selected['email']}"></p>
+          <p th:text="${selected['email']}"></p>
           <div class="sh-tags">
-            <span class="tag" th:text="${selected['department']}"></span>
-            <span class="tag" th:text="${selected['batch']}"></span>
+            <span class="tag" th:text="${selected['department']} + ' • ' + ${selected['batch']}"></span>
           </div>
         </div>
         <div class="sh-right">
           <div class="circle-wrap">
-            <svg width="70" height="70" viewBox="0 0 70 70">
+            <svg width="80" height="80" viewBox="0 0 70 70">
               <circle class="c-bg" cx="35" cy="35" r="30"/>
               <circle class="c-fg" cx="35" cy="35" r="30"
                       th:style="'stroke-dashoffset:' + (188 - (188 * ${selected['percentage']} / 100))"/>
@@ -361,52 +333,50 @@
         </div>
       </div>
 
-      <!-- Stats -->
+      <!-- Stats Grid -->
       <div class="stats-row">
         <div class="stat-card">
           <div class="num" th:text="${selected['total']}"></div>
-          <div class="lbl">Total</div>
-          <div class="bar" style="background:#6366f1"></div>
+          <div class="lbl">Total Classes</div>
         </div>
         <div class="stat-card">
           <div class="num" style="color:#22c55e" th:text="${selected['present']}"></div>
           <div class="lbl">Present</div>
-          <div class="bar" style="background:#22c55e"></div>
         </div>
         <div class="stat-card">
           <div class="num" style="color:#ef4444" th:text="${selected['absent']}"></div>
           <div class="lbl">Absent</div>
-          <div class="bar" style="background:#ef4444"></div>
         </div>
       </div>
 
-      <!-- Overall Attendance -->
-      <div class="overall-card">
-        <div style="font-size:13px;color:var(--subtext);margin-bottom:4px;">Overall attendance</div>
+      <!-- Overall Bar -->
+      <div class="card-base">
+        <div style="font-size:14px;color:var(--subtext);margin-bottom:8px;">Attendance Performance</div>
         <div class="overall-pct" th:text="${selected['percentage']} + '%'"></div>
         <div class="progress-bar-bg">
           <div class="progress-bar"
                th:style="'width:' + ${selected['percentage']} + '%;' +
-                                   'background:' + (${selected['percentage']} >= 75 ? '#4ade80' : '#f87171')">
+                          'background:' + (${selected['percentage']} >= 75 ? '#4ade80' : '#f87171')">
           </div>
         </div>
-        <div class="feedback"
-             th:attr="data-pct=${selected['percentage']}"
-             th:text="${selected['feedback']}">
-        </div>
+        <div class="feedback" th:attr="data-pct=${selected['percentage']}" th:text="${selected['feedback']}"></div>
       </div>
 
       <!-- Monthly Chart -->
-      <div class="chart-card">
-        <h3>Monthly breakdown</h3>
-        <canvas id="monthlyChart" height="100"></canvas>
+      <div class="card-base">
+        <h3 style="font-size:16px; margin-bottom:20px;">Monthly Breakdown</h3>
+        <canvas id="monthlyChart" height="120"></canvas>
       </div>
     </div>
   </div>
 </div>
 
 <script th:inline="javascript">
-  // Theme
+  function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('sidebarOverlay').classList.toggle('open');
+  }
+
   function toggleTheme() {
       document.body.classList.toggle('dark');
       const isDark = document.body.classList.contains('dark');
@@ -422,31 +392,23 @@
           document.getElementById('themeLabel').textContent = 'Light Mode';
       }
 
-      // Student list avatar colors
       const colors = ['#4f46e5','#0891b2','#16a34a','#d97706','#dc2626','#9333ea','#0d9488'];
       document.querySelectorAll('.si-avatar').forEach(el => {
           const idx = parseInt(el.getAttribute('data-idx'));
           el.style.background = colors[idx % 7];
       });
 
-      // Pct badge colors
       document.querySelectorAll('.si-pct').forEach(el => {
           const pct = parseFloat(el.getAttribute('data-pct'));
           el.className = 'si-pct ' + (pct >= 75 ? 'pct-good' : pct >= 60 ? 'pct-warning' : 'pct-critical');
       });
 
-      // Feedback color
       const fb = document.querySelector('.feedback');
       if (fb) {
           const pct = parseFloat(fb.getAttribute('data-pct'));
           fb.className = 'feedback ' + (pct >= 75 ? 'feedback-good' : pct >= 60 ? 'feedback-warning' : 'feedback-critical');
       }
 
-      // Big avatar color
-      const bigAvatar = document.querySelector('.big-avatar');
-      if (bigAvatar) bigAvatar.style.background = '#4f46e5';
-
-      // Monthly chart
       const canvas = document.getElementById('monthlyChart');
       if (canvas) {
           const monthly = /*[[${selected?.monthly}]]*/ {};
@@ -460,14 +422,14 @@
               data: {
                   labels: labels,
                   datasets: [
-                      { label: 'Present', data: present, backgroundColor: '#4ade80', borderRadius: 4 },
-                      { label: 'Absent',  data: absent,  backgroundColor: '#f87171', borderRadius: 4 },
-                      { label: 'Late',    data: late,    backgroundColor: '#fb923c', borderRadius: 4 }
+                      { label: 'Present', data: present, backgroundColor: '#4ade80', borderRadius: 6 },
+                      { label: 'Absent',  data: absent,  backgroundColor: '#f87171', borderRadius: 6 },
+                      { label: 'Late',    data: late,    backgroundColor: '#fb923c', borderRadius: 6 }
                   ]
               },
               options: {
                   responsive: true,
-                  plugins: { legend: { position: 'bottom' } },
+                  plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, padding: 20 } } },
                   scales: {
                       x: { grid: { display: false } },
                       y: { beginAtZero: true, ticks: { stepSize: 1 } }
